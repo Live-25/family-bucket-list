@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState , useEffect} from "react";
 import { useParams } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import Navbar from "../components/layout/Navbar";
 import AddItemModal from "../components/items/AddItemModal";
 import ItemCard from "../components/items/ItemCard";
 import ItemDetailsModal from "../components/items/ItemDetailsModal";
+import { subscribeToFamilyBucketData } from "../services/familyBucketService";
 
 function FolderPage() {
   const { category, folderId } =
@@ -17,15 +18,41 @@ function FolderPage() {
   setTravelFolders,
 } = useAppContext();
 
-  const folders =
-    category === "Food"
-      ? foodFolders
-      : travelFolders;
+const { uid } = useParams();
 
-  const setFolders =
-  category === "Food"
-    ? setFoodFolders
-    : setTravelFolders;
+const editable = !uid;
+const [familyFoodFolders, setFamilyFoodFolders] = useState([]);
+const [familyTravelFolders, setFamilyTravelFolders] = useState([]);
+useEffect(() => {
+  if (!uid) return;
+
+  const unsubscribe = subscribeToFamilyBucketData(
+    uid,
+    (data) => {
+      setFamilyFoodFolders(data.foodFolders || []);
+      setFamilyTravelFolders(data.travelFolders || []);
+    }
+  );
+
+  return unsubscribe;
+}, [uid]);
+
+const isFood = category.toLowerCase() === "food";
+
+const folders = uid
+  ? (
+      isFood
+        ? familyFoodFolders
+        : familyTravelFolders
+    )
+  : (
+      isFood
+        ? foodFolders
+        : travelFolders
+    );
+const setFolders = isFood
+  ? setFoodFolders
+  : setTravelFolders;
 
   const folder = folders.find(
     (f) => String(f.id) === folderId
@@ -112,9 +139,9 @@ function FolderPage() {
     </span>
   </div>
 </div>
-
-          <button
-            onClick={() => setShowAddModal(true)}
+{editable && (
+    <button
+        onClick={() => setShowAddModal(true)}
             className="
               bg-black
               text-white
@@ -122,9 +149,11 @@ function FolderPage() {
               py-3
               rounded-xl
             "
-          >
-            + Add Item
-          </button>
+    >
+        + Add Item
+    </button>
+)}
+          
         </div>
 
         {/* TABS */}
@@ -195,7 +224,7 @@ function FolderPage() {
       </div>
 
       {/* ADD ITEM MODAL */}
-      {showAddModal && (
+      {editable && showAddModal && (
         <AddItemModal
           onClose={() => setShowAddModal(false)}
           onAddItem={handleAddItem}
@@ -206,6 +235,7 @@ function FolderPage() {
       {selectedItem && (
         <ItemDetailsModal
           item={selectedItem}
+          editable={editable}
           onClose={() => setSelectedItem(null)}
           onUpdateItem={handleUpdateItem}
         />

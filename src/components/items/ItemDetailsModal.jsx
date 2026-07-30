@@ -4,6 +4,7 @@ import StarRating from "../ratings/StarRating";
 
 function ItemDetailsModal({
   item,
+  editable=true,
   onClose,
   onUpdateItem,
 }) {
@@ -79,7 +80,7 @@ function ItemDetailsModal({
 
             <StarRating
               rating={foodRating}
-              setRating={setFoodRating}
+              setRating={editable ? setFoodRating : () => {}}
             />
           </div>
 
@@ -90,7 +91,7 @@ function ItemDetailsModal({
 
             <StarRating
               rating={ambienceRating}
-              setRating={setAmbienceRating}
+              setRating={editable ? setAmbienceRating : () => {}}
             />
           </div>
 
@@ -101,9 +102,10 @@ function ItemDetailsModal({
 
             <StarRating
               rating={priceRating}
-              setRating={setPriceRating}
-            />
+              setRating={editable ? setPriceRating : () => {}}
+              />
           </div>
+          
         </div>
 
         {/* COMMENTS */}
@@ -115,35 +117,38 @@ function ItemDetailsModal({
           <textarea
             value={comments}
             onChange={(e) => setComments(e.target.value)}
+            disabled={!editable}
             rows={5}
-            className="
-              w-full
-              border
-              border-gray-300
-              rounded-2xl
-              px-4
-              py-3
-              outline-none
-            "
+            className={`
+                  w-full
+                  border
+                  border-gray-300
+                  rounded-2xl
+                  px-4
+                  py-3
+                  outline-none
+                  ${!editable ? "bg-gray-100 cursor-not-allowed" : ""}
+              `}
           />
         </div>
 
         {/* ACTIONS */}
-       <div className="sticky bottom-0 bg-white pt-6 flex justify-between mt-10">
-          {!item.visited && (
-            <button
-              onClick={handleVisited}
-              className="
-                bg-green-600
-                text-white
-                px-5
-                py-3
-                rounded-xl
-              "
-            >
-              Mark as Visited
-            </button>
-          )}
+      {editable && (
+          <div className="sticky bottom-0 bg-white pt-6 flex justify-between mt-10">
+            {!item.visited && (
+              <button
+                onClick={handleVisited}
+                className="
+                  bg-green-600
+                  text-white
+                  px-5
+                  py-3
+                  rounded-xl
+                "
+        >
+                  Mark as Visited
+                </button>
+      )}
 
           <button
             onClick={handleSave}
@@ -159,6 +164,7 @@ function ItemDetailsModal({
             Save Changes
           </button>
         </div>
+      )}
       </div>
     </div>
   );

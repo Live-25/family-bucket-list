@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { signupUser } from "../services/authService";
 import { createUserProfile } from "../services/userService";
-import { initializeBucketLists } from "../services/bucketListService";
 
 function Signup() {
   const navigate = useNavigate();

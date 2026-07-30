@@ -73,6 +73,34 @@ function AppRoutes() {
             </ProtectedRoute>
         }
       />
+
+      <Route
+          path="/family/:uid/food"
+          element={
+              <ProtectedRoute>
+                  <FoodPage />
+              </ProtectedRoute>
+          }
+      />
+
+        <Route
+            path="/family/:uid/travel"
+            element={
+                <ProtectedRoute>
+                    <TravelPage />
+                </ProtectedRoute>
+            }
+      />
+
+      <Route
+            path="/family/:uid/folder/:category/:folderId"
+            element={
+                <ProtectedRoute>
+                    <FolderPage />
+                </ProtectedRoute>
+            }
+        />
+        
       </Routes>
     </BrowserRouter>
 

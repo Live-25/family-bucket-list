@@ -52,11 +52,19 @@ function Dashboard() {
 
       <div className="max-w-6xl mx-auto px-8 py-14">
         {/* Header */}
-        <h1 className="text-5xl font-bold text-gray-900">
-          viewingFamily
-                ? `Viewing ${viewedUser?.name || "User"}'s Bucket Lists`
-                : `Welcome, ${userProfile?.name} 👋`
-        </h1>
+        <h2 className="text-3xl font-bold text-gray-900">
+              {viewingFamily ? (
+                <>
+                  Viewing{" "}
+                  <span className="text-red-600">
+                    {viewedUser?.name}
+                  </span>
+                  's Bucket Lists
+                </>
+              ) : (
+                <>Welcome, {userProfile?.name} 👋</>
+              )}
+      </h2>
 
         <p className="mt-3 text-lg text-gray-600">
           Ready for your next adventure?
@@ -65,17 +73,25 @@ function Dashboard() {
         {/* Dashboard Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-14">
           <DashboardCard
-            title={viewingFamily ? "Food" : "My Food"}
-            description="Restaurants, cafés and food adventures."
-            emoji="🍜"
-            route="/food"
+              title="Food"
+              description="Restaurants, cafés and food adventures."
+              emoji="🍜"
+              route={
+                  viewingFamily
+                      ? `/family/${uid}/food`
+                      : "/food"
+              }
           />
 
-          <DashboardCard
-            title={viewingFamily ? "Travel" : "My Travel"}
+         <DashboardCard
+            title="Travel"
             description="Destinations and travel memories."
             emoji="✈️"
-            route="/travel"
+            route={
+                viewingFamily
+                    ? `/family/${uid}/travel`
+                    : "/travel"
+              }
           />
 
           {!viewingFamily && (

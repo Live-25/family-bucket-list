@@ -2,9 +2,14 @@ import Navbar from "./Navbar";
 import FolderCard from "../cards/FolderCard";
 import AddFolderModal from "../modals/AddFolderModal";
 import { useAppContext } from "../../context/AppContext";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { subscribeToFamilyBucketData } from "../../services/familyBucketService";
 
-function CategoryLayout({ title }) {
+function CategoryLayout({
+  title,
+  editable = true,
+})  {
   const {
     foodFolders,
     setFoodFolders,
@@ -12,17 +17,42 @@ function CategoryLayout({ title }) {
     setTravelFolders,
   } = useAppContext();
 
-  const folders =
-    title === "Food"
+  const navigate = useNavigate();
+  const { uid } = useParams();
+
+const isFood = title === "Food";
+ const [showModal, setShowModal] = useState(false);
+  const [familyFoodFolders, setFamilyFoodFolders] = useState([]);
+  const [familyTravelFolders, setFamilyTravelFolders] = useState([]);
+
+const folders = uid
+  ? (isFood
+      ? familyFoodFolders
+      : familyTravelFolders)
+  : (isFood
       ? foodFolders
-      : travelFolders;
+      : travelFolders);
 
   const setFolders =
     title === "Food"
       ? setFoodFolders
       : setTravelFolders;
   
-  const [showModal, setShowModal] = useState(false);
+ 
+
+  useEffect(() => {
+  if (!uid) return;
+
+  const unsubscribe = subscribeToFamilyBucketData(
+    uid,
+    (data) => {
+      setFamilyFoodFolders(data.foodFolders || []);
+      setFamilyTravelFolders(data.travelFolders || []);
+    }
+  );
+
+  return unsubscribe;
+}, [uid]);
 
   const handleAddFolder = (folderName) => {
     const newFolder = {
@@ -31,9 +61,18 @@ function CategoryLayout({ title }) {
   category: title,
   items: [],
 };
-
     setFolders((prev) => [...prev, newFolder]);
   };
+
+  const handleOpenFolder = (folder) => {
+  const category = title.toLowerCase();
+
+  if (uid) {
+    navigate(`/family/${uid}/folder/${category}/${folder.id}`);
+  } else {
+    navigate(`/folder/${category}/${folder.id}`);
+  }
+};
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -52,19 +91,22 @@ function CategoryLayout({ title }) {
             </p>
           </div>
 
-          <button
-            onClick={() => setShowModal(true)}
-            className="
-              bg-black
-              text-white
-              px-6
-              py-3
-              rounded-xl
-              hover:opacity-90
-            "
-          >
-            + Add Folder
-          </button>
+            {editable && (
+                  <button
+                    onClick={() => setShowModal(true)}
+                    className="
+                      bg-black
+                      text-white
+                      px-6
+                      py-3
+                      rounded-xl
+                      hover:opacity-90
+                    "
+                  >
+                    + Add Folder
+                  </button>
+                )}
+          
         </div>
 
         {/* FOLDER GRID */}
@@ -82,8 +124,9 @@ function CategoryLayout({ title }) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {folders.map((folder) => (
               <FolderCard
-                key={folder.id}
-                folder={folder}
+                  key={folder.id}
+                  folder={folder}
+                  onOpen={handleOpenFolder}
               />
             ))}
           </div>
@@ -91,12 +134,12 @@ function CategoryLayout({ title }) {
       </div>
 
       {/* MODAL */}
-      {showModal && (
-        <AddFolderModal
-          onClose={() => setShowModal(false)}
-          onAddFolder={handleAddFolder}
-        />
-      )}
+      {editable && showModal && (
+            <AddFolderModal
+                onClose={() => setShowModal(false)}
+                onAddFolder={handleAddFolder}
+            />
+        )}
     </div>
   );
 }

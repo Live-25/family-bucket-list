@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import Navbar from "../components/layout/Navbar";
 import FamilyMemberCard from "../components/cards/FamilyMemberCard";
 import { subscribeToUsers } from "../services/familyService";
-import { getAllUsers } from "../services/familyService";
 import { useAuth } from "../context/AuthContext";
 
 function FamilyPage() {

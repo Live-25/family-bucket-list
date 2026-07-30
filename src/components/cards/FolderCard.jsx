@@ -1,11 +1,8 @@
 import { Folder } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
-function FolderCard({ folder }) {
-  const navigate = useNavigate();
-
+function FolderCard({ folder, onOpen }) {
   const handleOpenFolder = () => {
-navigate(`/folder/${folder.category}/${folder.id}`);
+    onOpen(folder);
   };
 
   return (
@@ -22,7 +19,10 @@ navigate(`/folder/${folder.category}/${folder.id}`);
         cursor-pointer
       "
     >
-      <Folder size={40} className="text-yellow-500 mb-4" />
+      <Folder
+        size={40}
+        className="text-yellow-500 mb-4"
+      />
 
       <h2 className="text-xl font-semibold text-gray-800">
         {folder.name}
